@@ -1,0 +1,33 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Node / npm (k6 helpers)
+node_modules/
+
+# k6 outputs
+k6_result_*.json
+k6_report_*.html
+reports/k6/
+
+# JMeter outputs
+*.jtl
+jmeter_results.jtl
+reports/jmeter/
+report_*/
+jmeter_report/
+
+# Gatling outputs
+target/
+results/
+**/target/gatling/**
+
+# Locust outputs
+*.csv
+*.log
+reports/locust/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
