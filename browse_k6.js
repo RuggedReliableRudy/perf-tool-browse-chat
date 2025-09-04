@@ -1,3 +1,4 @@
+import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js";
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
@@ -40,6 +41,12 @@ function page(path, name) {
 export default function () {
   page('/', 'home');
   page('/docs/', 'docs');
-  page('/product/', 'product');
+  page('/products', 'products');
   page('/community/', 'community');
+}
+export function handleSummary(data) {
+  // k6 will write this file into the current working directory
+  return {
+    "k6-report.html": htmlReport(data),
+  };
 }

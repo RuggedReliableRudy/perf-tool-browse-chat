@@ -1,155 +1,132 @@
-<<<<<<< HEAD
-# 📊 Perf Tool Browse Scenario (Windows Bundle)
+# 📊 Performance Testing Tool Shootout (Browse Scenario)
 
-This bundle provides a ready-to-run **browse pages scenario** hitting [https://gatling.io](https://gatling.io) with 4 tools: Gatling, k6, JMeter, Locust.
-=======
-# 📘 README – Performance Tool Browse Scenario (Windows)
+This repository contains a **side-by-side comparison** of four open-source performance testing tools:  
+**JMeter, k6, Locust, and Gatling**.  
 
-This bundle includes **K6**, **JMeter**, **Locust**, and **Gatling** scripts for running the same “Browse Pages” scenario against **https://gatling.io**.  
-Each tool produces results you can compare side by side.
+The target is the public **https://gatling.io** site, using a **browse-style scenario**:  
+- Visit **Home** (`/`)  
+- Visit **Docs** (`/docs/`)  
+- Visit **Products** (`/products/`)  
+- Visit **Community** (`/community/`)  
 
-**Scenario (per iteration):** Home → Docs → Product → Community (with small pauses).
-
----
-
-## 🛠️ Prerequisites
-
-- **Java 17 (Temurin JDK)** – for JMeter & Gatling  
-  ```powershell
-  winget install -e --id EclipseAdoptium.Temurin.17.JDK
-  java -version
-  ```
-
-- **Apache Maven** – for Gatling  
-  ```powershell
-  choco install maven -y   # or install manually from maven.apache.org
-  mvn -version
-  ```
-
-- **Python 3.11 + Locust** – for Locust  
-  ```powershell
-  winget install -e --id Python.Python.3.11
-  py -3.11 -m pip install --upgrade pip
-  py -3.11 -m pip install locust
-  ```
-
-- **Node.js + npm** – for converting K6 JSON → HTML  
-  ```powershell
-  winget install OpenJS.NodeJS.LTS
-  node -v
-  npm -v
-  ```
-
-- **K6**  
-  ```powershell
-  winget install -e --id Grafana.k6
-  k6 version
-  ```
-
-- **JMeter** (unzipped to `C:\tools\jmeter`)  
-  Download from https://jmeter.apache.org/download_jmeter.cgi and unzip. Ensure you can run:  
-  ```powershell
-  C:	ools\jmeterin\jmeter --version
-  ```
-
-- **Gatling Maven demo project** at:  
-  `C:\tools\gatling\gatling-maven-plugin-demo-java-main`  
-  (Download ZIP from https://github.com/gatling/gatling-maven-plugin-demo-java and unzip there.)  
-  Copy `BrowseSimulation.java` from this bundle into:  
-  `C:\tools\gatling\gatling-maven-plugin-demo-java-main\src\test\java\example\BrowseSimulation.java`
->>>>>>> 5dce7688e5ce20827af3cd4141a8fbb8e95e2fe7
+Each tool is scripted to behave similarly: ramping users up, holding load, and ramping down.  
+Reports are generated in **HTML or charts** for comparison.
 
 ---
 
-## ▶️ How to Run (from this bundle folder)
+## 🛠 Prerequisites
 
-### K6 (HTML report)
-```powershell
-<<<<<<< HEAD
-./run_k6_browse.ps1
-```
-- Produces JSON and **HTML** under `reports/k6/` and auto-opens the HTML.
-=======
-.un_k6_browse.ps1
-```
-- Produces JSON and **HTML** under `.eports\k6\` and auto-opens the HTML.
->>>>>>> 5dce7688e5ce20827af3cd4141a8fbb8e95e2fe7
-- If PowerShell blocks npm scripts, either run `npm.cmd` via the script (already handled) or set:  
-  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+Before running, install the following:
 
-### JMeter (HTML dashboard)
-```bat
-<<<<<<< HEAD
-./run_jmeter_browse.cmd
-```
-- Produces `reports/jmeter/browse-<timestamp>/index.html` and auto-opens it.
-- Edit the script if your JMeter path differs.
+- **Java 17** (for JMeter + Gatling)  
+  ```powershell
+  winget install EclipseAdoptium.Temurin.17.JDK
+JMeter 5.6.3 → extract to C:\tools\jmeter\apache-jmeter-5.6.3\
 
-### Locust (CSV results)
-```powershell
-./run_locust_browse.ps1
-```
-- Runs headless for 1 minute, outputs CSV in `reports/locust/`.
+Maven (for Gatling plugin)
 
-### Gatling (HTML report)
-```powershell
-./run_gatling_browse.ps1
-```
-- Produces HTML under `target/gatling/` and auto-opens it.
+powershell
+Copy code
+winget install Apache.Maven
+Node.js + npm (for k6 HTML reporter)
 
----
+powershell
+Copy code
+winget install OpenJS.NodeJS
+k6
 
-## 🛠️ Requirements
+powershell
+Copy code
+winget install k6.k6
+Python 3.11 + pip (for Locust + reporting)
 
-- **Java 8+** (for Gatling & JMeter)
-- **Maven 3.6+** (for Gatling)
-- **Python 3.11+ + pip** (`pip install locust`)
-- **Node.js + npm** (`winget install OpenJS.NodeJS`)
-- **k6** (`winget install k6`)
+powershell
+Copy code
+winget install Python.Python.3.11
+pip install locust pandas plotly
+▶️ How to Run
+From the repo root (perf-tool-browse-chat):
 
----
+🔵 k6 (browse_k6.js)
+powershell
+Copy code
+.\run_k6_browse.ps1
+JSON + HTML report under .\reports\k6\
 
-## 🌐 Scenario (common across tools)
-1. Open `/` (home)
-2. Open `/docs/` (docs)
-3. Open `/products/` (products)
-4. Open `/community/` (community)
+Uses npm for HTML conversion (unblock scripts if needed):
 
-Each user loops with think times and assertions for HTTP 200 responses.
-=======
-.un_jmeter_browse.cmd
-```
-- Produces `.eports\jmeterrowse-<timestamp>\index.html` and auto-opens it.
-- Edit the script if your JMeter path differs.
+powershell
+Copy code
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+🟢 JMeter (browse_jmeter.jmx)
+powershell
+Copy code
+powershell -ExecutionPolicy Bypass -File .\run_jmeter_browse.ps1
+Dashboard report under .\reports\jmeter\<timestamp>\dashboard\index.html
 
-### Locust (CSV results)
-```bat
-.un_locust_browse.cmd
-```
-- Produces CSVs prefixed with `.eports\locust\locust-browse-<timestamp>`.
+🟡 Locust (browse_locust.py)
+powershell
+Copy code
+.\run_locust_browse.cmd
+.\run_locust_report.ps1   # generates HTML summary with Plotly
+CSV + HTML report under .\reports\locust\
 
-### Gatling (HTML report via Maven)
-```bat
-.un_gatling_browse.cmd
-```
-- Runs in your Maven demo project at `C:	ools\gatling\gatling-maven-plugin-demo-java-main`.
-- Report: `...	arget\gatlingrowsesimulation-<timestamp>\index.html`
-- Adjust the path inside the script if your project lives elsewhere.
+🔴 Gatling (BrowseSimulation.java)
+From Gatling project root:
 
----
+powershell
+Copy code
+cd C:\tools\gatling\gatling-maven-plugin-demo-java-main
+mvn -U gatling:test -D"gatling.simulationClass=example.BrowseSimulation"
+HTML report under target/gatling/browsesimulation-<timestamp>/index.html
 
-## 📊 What to record for comparison
+⚠️ Notes on Results
+Redirect Handling:
 
-- **Requests/sec (avg)**
-- **Latency p95 (ms)**
-- **Error rate (% / count)**
-- Optional: loader **CPU%**/**MEM MB** during runs (Task Manager)
+JMeter, k6, Locust → follow redirects automatically.
 
-If you’re using your `collect_results.ps1`, point it to:
-- k6 JSON (from `reports\k6`)
-- JMeter `statistics.json` (inside the HTML report folder)
-- Gatling `stats.js` / `global_stats.json` (inside `target\gatling\...\js\`)
-- Locust CSVs (from `reports\locust`)
+Gatling → requires explicit .check(status().in(200, 301, 302, 303, 307, 308, 304)).
 
-Happy testing!
->>>>>>> 5dce7688e5ce20827af3cd4141a8fbb8e95e2fe7
+CDN & WAF:
+
+High request rates may trigger HTTP 403 (Forbidden) or 429 (Too Many Requests).
+
+These errors are expected since gatling.io is behind Cloudflare/CDN and likely a WAF.
+
+Tests demonstrate tool behavior, not site stability.
+
+📑 Results & Reports
+Each run generates timestamped reports under ./reports/:
+
+reports/k6/
+
+reports/jmeter/
+
+reports/locust/
+
+gatling-maven-plugin-demo-java-main/target/gatling/
+
+Place screenshots of each report into docs/screenshots/ (placeholders included).
+
+📊 Comparison Table
+Criterion	JMeter 🟢	k6 🔵	Locust 🟡	Gatling 🔴
+Ease of Setup	Medium	Easy	Easy	Harder (Maven/Java)
+Accuracy of Results	Good	Very Good	Good	Very Good
+Ease of Running	Medium	Easy	Easy	Medium
+Report Usefulness	Excellent	Good (needs extra lib for HTML)	Medium (CSV/Plotly add-on)	Excellent
+Paid Version Options	JMeter Pro/BlazeMeter	Grafana Cloud k6	None	Gatling Enterprise
+Community Support	Strong	Growing Fast	Medium	Strong
+Examples & Docs	Extensive	Many	Many	Good
+
+📌 Final Recommendation
+For ease + modern workflow: start with k6.
+
+For detailed HTML dashboards: use JMeter or Gatling.
+
+For Python ecosystems: Locust is lightweight and scriptable.
+
+For enterprise support: consider BlazeMeter (JMeter), k6 Cloud, or Gatling Enterprise.
+
+👉 Best balanced option for most users: k6 (simplicity + modern tooling)
+👉 Best for legacy/enterprise integration: JMeter or Gatling
+
