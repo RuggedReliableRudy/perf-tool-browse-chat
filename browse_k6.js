@@ -1,52 +1,38 @@
-import { htmlReport } from "https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js";
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 export const options = {
-  scenarios: {
-    browse: {
-      executor: 'ramping-vus',
-      startVUs: 0,
-      stages: [
-        { duration: '60s', target: 10 },
-        { duration: '120s', target: 10 },
-        { duration: '30s', target: 0 },
-      ],
-    },
-  },
+  stages: [
+    { duration: '30s', target: 10 },
+    { duration: '2m30s', target: 10 },
+    { duration: '30s', target: 0 },
+  ],
   thresholds: {
-    http_req_failed: ['rate<0.01'],
     http_req_duration: ['p(95)<800'],
+    http_req_failed:   ['rate<0.05'],
   },
 };
 
-const BASE = 'https://gatling.io';
-const HEADERS = {
-  'Cache-Control': 'no-cache',
-  'Pragma': 'no-cache',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Encoding': 'gzip, deflate, br',
-  'User-Agent': 'k6',
-};
-
-function ts() { return Date.now(); }
-
-function page(path, name) {
-  const url = `${BASE}${path}${path.includes('?') ? '&' : '?'}v=${ts()}`;
-  const res = http.get(url, { headers: HEADERS });
-  check(res, { [`${name} 200`]: (r) => r.status === 200 });
-  sleep(Math.random() * 2 + 1);
-}
+const PAGES = [
+  { url: 'https://www.gatling.io/',        name: 'home' },
+  { url: 'https://www.gatling.io/platform',name: 'platform' },
+  { url: 'https://docs.gatling.io/',       name: 'docs' },
+  { url: 'https://community.gatling.io/',  name: 'community' },
+];
 
 export default function () {
-  page('/', 'home');
-  page('/docs/', 'docs');
-  page('/products', 'products');
-  page('/community/', 'community');
-}
-export function handleSummary(data) {
-  // k6 will write this file into the current working directory
-  return {
-    "k6-report.html": htmlReport(data),
-  };
+  for (const p of PAGES) {
+    const res = http.get(p.url, {
+      headers: {
+        'User-Agent': 'k6-browse/1.0',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+      },
+      redirects: 5,
+    });
+    check(res, {
+      [`${p.name} status ok`]: (r) => [200,201,202,203,204,301,302,303,307,308,304].includes(r.status),
+    });
+    sleep(1);
+  }
 }

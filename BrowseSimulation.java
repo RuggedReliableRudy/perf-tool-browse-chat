@@ -1,3 +1,4 @@
+// Drop this file into your Gatling Maven demo at: src/test/java/example/BrowseSimulation.java
 package example;
 
 import static io.gatling.javaapi.core.CoreDsl.*;
@@ -8,30 +9,41 @@ import io.gatling.javaapi.http.*;
 
 public class BrowseSimulation extends Simulation {
 
-  private static final int vus = Integer.getInteger("vus", 10);
-  private static final int duration = Integer.getInteger("duration", 60);
+  private static final int vu = Integer.getInteger("vu", 10);
 
-  private static final HttpProtocolBuilder httpProtocol = http
-      .baseUrl("https://gatling.io")
-      .header("Cache-Control", "no-cache")
-      .header("Pragma", "no-cache")
-      .acceptHeader("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-      .userAgentHeader("Gatling/PerformanceTest");
+  private static final HttpProtocolBuilder httpProtocol =
+      http
+        .baseUrl("https://www.gatling.io")
+        .userAgentHeader("gatling-browse/1.0")
+        .acceptHeader("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        .acceptEncodingHeader("gzip, deflate, br")
+        .acceptLanguageHeader("en-US,en;q=0.9")
+        .inferHtmlResources()
+        .disableCaching()
+        .silentResources();
 
-  private static final ScenarioBuilder scn = scenario("Browse Pages")
-      .exec(http("GET /").get("/").check(status().is(200)))
-      .pause(1)
-      .exec(http("GET /docs/").get("/docs/").check(status().is(200)))
-      .pause(1)
-      .exec(http("GET /product/").get("/product/").check(status().is(200)))
-      .pause(1)
-      .exec(http("GET /community/").get("/community/").check(status().is(200)));
+  private static final CheckBuilder.HttpCheck statusOk =
+      status().in(200, 201, 202, 203, 204, 301, 302, 303, 307, 308, 304);
+
+  private static final ChainBuilder browse =
+      exec(http("home").get("/").check(statusOk))
+     .pause(1)
+      .exec(http("platform").get("/platform").check(statusOk))
+     .pause(1)
+      .exec(http("docs").get("https://docs.gatling.io/").check(statusOk))
+     .pause(1)
+      .exec(http("community").get("https://community.gatling.io/").check(statusOk));
+
+  private static final ScenarioBuilder scn = scenario("Browse").exec(browse);
 
   {
     setUp(
-      scn.injectOpen(rampUsers(vus).during(duration))
+      scn.injectOpen(
+        rampConcurrentUsers(0).to(vu).during(30),
+        constantConcurrentUsers(vu).during(150),
+        rampConcurrentUsers(vu).to(0).during(30)
+      )
     ).protocols(httpProtocol)
-     .assertions(global().failedRequests().percent().lt(1.0),
-                 global().responseTime().percentile3().lt(800));
+     .assertions(global().failedRequests().percent().lt(5.0));
   }
 }

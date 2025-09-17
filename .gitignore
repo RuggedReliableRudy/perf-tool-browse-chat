@@ -1,33 +1,26 @@
-# OS cruft
+# OS
 .DS_Store
 Thumbs.db
 
-# Node / npm (k6 helpers)
+# Node / k6
 node_modules/
+npm-debug.log*
+reports/k6/*.json
 
-# k6 outputs
-k6_result_*.json
-k6_report_*.html
-reports/k6/
+# Python / Locust
+__pycache__/
+*.pyc
+.venv/
+.env
+reports/locust/*.csv
+reports/locust/*.html
 
-# JMeter outputs
-*.jtl
-jmeter_results.jtl
-reports/jmeter/
-report_*/
-jmeter_report/
+# JMeter
+reports/jmeter/**
 
-# Gatling outputs
+# Gatling
 target/
-results/
-**/target/gatling/**
+reports/gatling/**
 
-# Locust outputs
-*.csv
+# Logs
 *.log
-reports/locust/
-
-# IDEs
-.vscode/
-.idea/
-*.iml

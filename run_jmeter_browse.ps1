@@ -1,98 +1,29 @@
 param(
-  [string]$JMeterHome = "C:\tools\jmeter\apache-jmeter-5.6.3",
-  [string]$Plan       = ".\browse_jmeter.jmx",
-  [string]$ReportsRoot = ".\reports\jmeter"
+  [string]$JMeterBin = "C:\tools\jmeter\apache-jmeter-5.6.3\bin",
+  [string]$Plan = ".\browse_jmeter.jmx"
 )
-
 $ErrorActionPreference = "Stop"
 
-# Resolve absolute paths (avoid Resolve-Path on not-yet-existing folders)
-$repoRoot  = (Resolve-Path ".").Path
-$jmBin     = Join-Path $JMeterHome "bin\jmeter.bat"
-$planAbs   = (Resolve-Path $Plan).Path
+$ts = Get-Date -Format "yyyyMMdd-HHmmss"
+$outDir = Join-Path -Path ".\reports\jmeter" -ChildPath "browse-$ts"
+$results = Join-Path $outDir "results.jtl"
+$dash = Join-Path $outDir "dashboard"
+$log = Join-Path $outDir "run.log"
 
-if (-not (Test-Path $jmBin))   { throw "[ERROR] jmeter.bat not found at '$jmBin'" }
-if (-not (Test-Path $planAbs)) { throw "[ERROR] Test plan not found at '$planAbs'" }
+New-Item -Force -ItemType Directory -Path $outDir | Out-Null
 
-# Timestamped parent folder (for logs and JTL)
-$ts             = Get-Date -Format "yyyyMMdd-HHmmssff"
-$reportsRootAbs = Join-Path $repoRoot $ReportsRoot
-$outDirAbs      = Join-Path $reportsRootAbs "browse-$ts"
-New-Item -ItemType Directory -Force -Path $outDirAbs | Out-Null
+Write-Host "`n=== JMeter non-GUI run starting ==="
+Write-Host "JMeter bin : $JMeterBin"
+Write-Host "Test plan  : $(Resolve-Path $Plan)"
+Write-Host "Results    : $(Resolve-Path $outDir)\results.jtl"
+Write-Host "Dashboard  : $(Resolve-Path $outDir)\dashboard\index.html"
+Write-Host "Log file   : $(Resolve-Path $outDir)\run.log"
+Write-Host "====================================`n"
 
-# Separate, EMPTY dashboard dir for -o
-$dashDir = Join-Path $outDirAbs "dashboard"
-New-Item -ItemType Directory -Force -Path $dashDir | Out-Null
-
-# Artifacts
-$jtlAbs  = Join-Path $outDirAbs "results.jtl"
-$logAbs  = Join-Path $outDirAbs "run.log"
-$dashAbs = Join-Path $dashDir "index.html"
-
-Write-Host ""
-Write-Host "=== JMeter non-GUI run starting ===" -ForegroundColor Cyan
-Write-Host ("JMeter bin : {0}" -f (Join-Path $JMeterHome "bin"))
-Write-Host ("Test plan  : {0}" -f $planAbs)
-Write-Host ("Results    : {0}" -f $jtlAbs)
-Write-Host ("Dashboard  : {0}" -f $dashAbs)
-Write-Host ("Log file   : {0}" -f $logAbs)
-Write-Host "====================================" -ForegroundColor Cyan
-Write-Host ""
-
-# Prepare an empty log file
-New-Item -ItemType File -Force -Path $logAbs | Out-Null
-
-# Launch JMeter process
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName               = $jmBin
-$psi.Arguments              = "-n -t `"$planAbs`" -l `"$jtlAbs`" -e -o `"$dashDir`""
-$psi.WorkingDirectory       = (Join-Path $JMeterHome "bin")
-$psi.RedirectStandardOutput = $true
-$psi.RedirectStandardError  = $true
-$psi.UseShellExecute        = $false
-$proc = New-Object System.Diagnostics.Process
-$proc.StartInfo = $psi
-[void]$proc.Start()
-
-# Stream to console + log
-$sw = [System.IO.StreamWriter]::new($logAbs, $true)
-try {
-  while (-not $proc.HasExited) {
-    while (-not $proc.StandardOutput.EndOfStream) {
-      $line = $proc.StandardOutput.ReadLine()
-      $sw.WriteLine($line); $sw.Flush()
-      Write-Host $line
-    }
-    while (-not $proc.StandardError.EndOfStream) {
-      $eline = $proc.StandardError.ReadLine()
-      $sw.WriteLine($eline); $sw.Flush()
-      Write-Host $eline
-    }
-    Start-Sleep -Milliseconds 200
-  }
-  # Drain any remaining lines
-  while (-not $proc.StandardOutput.EndOfStream) {
-    $line = $proc.StandardOutput.ReadLine()
-    $sw.WriteLine($line); $sw.Flush()
-    Write-Host $line
-  }
-  while (-not $proc.StandardError.EndOfStream) {
-    $eline = $proc.StandardError.ReadLine()
-    $sw.WriteLine($eline); $sw.Flush()
-    Write-Host $eline
-  }
-} finally {
-  $sw.Close()
+$env:JMETER_HOME = (Split-Path $JMeterBin -Parent)
+& "$JMeterBin\jmeter.bat" -n -t $Plan -l $results -e -o $dash | Tee-Object -FilePath $log
+if ($LASTEXITCODE -ne 0) {
+  Write-Error "JMeter failed with exit code $LASTEXITCODE"
+} else {
+  Write-Host "`n[OK] Report generated: $(Resolve-Path $dash)\index.html"
 }
-
-if ($proc.ExitCode -ne 0) {
-  throw "[ERROR] JMeter exited with code $($proc.ExitCode). See $logAbs"
-}
-
-if (-not (Test-Path $dashAbs)) {
-  throw "[ERROR] Report generation failed. Check $logAbs and $jtlAbs"
-}
-
-Write-Host ""
-Write-Host "[OK] Report generated: $dashAbs" -ForegroundColor Green
-Start-Process $dashAbs
